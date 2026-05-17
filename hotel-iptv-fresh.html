@@ -2,9 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>智慧酒店 IPTV 合规解决方案</title>
-<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #f5f9fc;
@@ -23,237 +22,214 @@
   --border: rgba(91,155,213,0.15);
   --shadow-sm: 0 2px 12px rgba(44,62,80,0.06);
   --shadow-md: 0 6px 24px rgba(44,62,80,0.08);
-  --shadow-lg: 0 12px 40px rgba(44,62,80,0.10);
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 24px;
-  --font: 'Varela Round', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  --ease-out: cubic-bezier(0.25, 0.8, 0.25, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --font: -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif;
+  --ease-out: cubic-bezier(0.25,0.8,0.25,1);
+  --ease-bounce: cubic-bezier(0.34,1.56,0.64,1);
+  --nav-height: 56px;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
 
-html { font-size: 16px; scroll-behavior: smooth; }
-
-body {
-  font-family: var(--font);
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-  overflow: hidden;
-  height: 100vh;
-  width: 100vw;
-  -webkit-font-smoothing: antialiased;
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  height:100%;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  top: -30%;
-  right: -20%;
-  width: 60vw;
-  height: 60vw;
-  background: radial-gradient(circle, rgba(91,155,213,0.05) 0%, transparent 70%);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
+/* Background orbs */
+body::before,body::after{
+  content:'';position:fixed;border-radius:50%;pointer-events:none;z-index:0
+}
+body::before{
+  top:-30%;right:-20%;width:60vw;height:60vw;
+  background:radial-gradient(circle,rgba(91,155,213,0.05) 0%,transparent 70%)
+}
+body::after{
+  bottom:-15%;left:-10%;width:40vw;height:40vw;
+  background:radial-gradient(circle,rgba(58,124,195,0.04) 0%,transparent 70%)
 }
 
-body::after {
-  content: '';
-  position: fixed;
-  bottom: -15%;
-  left: -10%;
-  width: 40vw;
-  height: 40vw;
-  background: radial-gradient(circle, rgba(58,124,195,0.04) 0%, transparent 70%);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
+/* ── Slides container ── */
+.slides-container{
+  position:relative;width:100%;height:100%;z-index:1;overflow:hidden
 }
 
-.slides-container {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1;
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:48px 56px;
+  opacity:0;transform:translateY(30px);
+  transition:opacity 0.4s var(--ease-out),transform 0.4s var(--ease-out);
+  pointer-events:none;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
 }
 
-.slide {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 80px;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-bounce);
-  pointer-events: none;
-  overflow-y: auto;
+.slide.active{
+  opacity:1;transform:translateY(0);pointer-events:auto;z-index:2
 }
 
-.slide.active {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
+/* During active swipe — kill CSS transitions for real-time tracking */
+.slide.swiping{
+  transition:none !important
 }
 
-.slide-title {
-  font-size: 2.2rem;
-  font-weight: 400;
-  color: var(--primary-deep);
-  margin-bottom: 0.5rem;
-  letter-spacing: 0.04em;
+/* Slide that's being animated by JS after swipe release */
+.slide.animating{
+  transition:opacity 0.35s var(--ease-out),transform 0.35s var(--ease-out) !important
 }
 
-.slide-subtitle {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  margin-bottom: 2.5rem;
-  letter-spacing: 0.06em;
+/* ── Swipe gradient overlay ── */
+.swipe-overlay{
+  position:fixed;inset:0;pointer-events:none;z-index:10;opacity:0;
+  transition:opacity 0.2s
+}
+.swipe-overlay.visible{opacity:1}
+
+/* ── Typography ── */
+.slide-title{
+  font-size:1.7rem;font-weight:500;color:var(--primary-deep);
+  margin-bottom:6px;letter-spacing:0.03em;text-align:center
+}
+.slide-subtitle{
+  font-size:0.9rem;color:var(--text-secondary);
+  margin-bottom:1.8rem;letter-spacing:0.04em;text-align:center
 }
 
-/* Navigation */
-.nav {
-  position: fixed;
-  bottom: 32px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
-  z-index: 100;
+/* ── Navigation dots ── */
+.nav{
+  position:fixed;bottom:max(28px,env(safe-area-inset-bottom,28px));
+  left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:100
+}
+.nav-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(91,155,213,0.2);cursor:pointer;
+  transition:all 0.25s var(--ease-out)
+}
+.nav-dot.active{background:var(--primary-deep);width:24px;border-radius:4px}
+
+/* ── Arrows (hidden on mobile) ── */
+.nav-arrow{
+  position:fixed;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;border-radius:50%;
+  border:2px solid var(--border);background:var(--card-bg);
+  color:var(--primary-deep);font-size:1.1rem;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:100;
+  transition:all 0.2s var(--ease-out);
+  box-shadow:var(--shadow-sm)
+}
+.nav-arrow:hover{background:var(--primary-deep);color:#fff;border-color:var(--primary-deep)}
+.nav-arrow.prev{left:20px}
+.nav-arrow.next{right:20px}
+
+/* ── Card ── */
+.card{
+  background:var(--card-bg);border-radius:var(--radius);
+  padding:20px 22px;
+  box-shadow:var(--shadow-sm);border:1px solid var(--border);
+  transition:all 0.25s var(--ease-out)
 }
 
-.nav-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--primary-light);
-  cursor: pointer;
-  transition: all 0.25s var(--ease-out);
+/* ── Tags ── */
+.tag{
+  display:inline-block;padding:3px 12px;border-radius:16px;
+  font-size:0.75rem;letter-spacing:0.03em
+}
+.tag-success{background:var(--success-bg);color:var(--success)}
+.tag-danger{background:var(--danger-bg);color:var(--danger)}
+.tag-primary{background:var(--primary-light);color:var(--primary-deep)}
+
+/* ── Page number ── */
+.page-num{
+  position:fixed;top:max(20px,env(safe-area-inset-top,20px));right:24px;
+  font-size:0.78rem;color:var(--text-muted);letter-spacing:0.05em;z-index:100
 }
 
-.nav-dot.active {
-  background: var(--primary-deep);
-  width: 28px;
-  border-radius: 5px;
+/* ── Swipe hint ── */
+.swipe-hint{
+  position:fixed;bottom:70px;left:50%;transform:translateX(-50%);
+  font-size:0.72rem;color:var(--text-muted);letter-spacing:0.05em;
+  z-index:99;opacity:1;
+  transition:opacity 0.6s;pointer-events:none;
+  animation:hintPulse 2s ease-in-out infinite
+}
+.swipe-hint.hidden{opacity:0}
+@keyframes hintPulse{
+  0%,100%{opacity:0.5}
+  50%{opacity:1}
 }
 
-.nav-arrow {
-  position: fixed;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  background: var(--card-bg);
-  color: var(--primary-deep);
-  font-size: 1.2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 100;
-  transition: all 0.2s var(--ease-out);
-  box-shadow: var(--shadow-sm);
+/* ── Utility: grid helpers ── */
+.grid-auto{display:grid;gap:14px;max-width:900px;width:100%}
+
+/* ═══════════ Desktop ═══════════ */
+@media (min-width:769px){
+  .slide{padding:56px 80px}
+  .slide-title{font-size:2rem}
+  .slide-subtitle{font-size:0.95rem;margin-bottom:2.2rem}
+  .card{padding:24px 28px}
 }
 
-.nav-arrow:hover {
-  background: var(--primary-deep);
-  color: #fff;
-  border-color: var(--primary-deep);
+/* ═══════════ Tablet ═══════════ */
+@media (min-width:1025px){
+  .slide{padding:60px 100px}
+  .slide-title{font-size:2.2rem}
 }
 
-.nav-arrow.prev { left: 32px; }
-.nav-arrow.next { right: 32px; }
-
-/* Card */
-.card {
-  background: var(--card-bg);
-  border-radius: var(--radius);
-  padding: 28px 32px;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border);
-  transition: all 0.25s var(--ease-out);
+/* ═══════════ Mobile-only ═══════════ */
+@media (max-width:768px){
+  .nav-arrow{display:none}
+  .card{padding:16px 18px;border-radius:var(--radius-sm)}
+  .tag{padding:3px 10px;font-size:0.7rem}
+  .page-num{top:14px;right:16px;font-size:0.7rem}
 }
 
-.card:hover { box-shadow: var(--shadow-md); }
-
-/* Tags */
-.tag {
-  display: inline-block;
-  padding: 4px 14px;
-  border-radius: 20px;
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-}
-
-.tag-success { background: var(--success-bg); color: var(--success); }
-.tag-danger { background: var(--danger-bg); color: var(--danger); }
-.tag-primary { background: var(--primary-light); color: var(--primary-deep); }
-
-/* Page number */
-.page-num {
-  position: fixed;
-  top: 32px;
-  right: 40px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
-  z-index: 100;
-}
-
-/* Responsive */
-@media (max-width: 1200px) {
-  .slide { padding: 40px 48px; }
-  .slide-title { font-size: 1.8rem; }
-}
-
-@media (max-width: 768px) {
-  .slide { padding: 30px 24px; }
-  .slide-title { font-size: 1.5rem; }
-  .slide-subtitle { font-size: 0.9rem; margin-bottom: 1.5rem; }
-  .nav-arrow { width: 36px; height: 36px; font-size: 1rem; }
-  .nav-arrow.prev { left: 12px; }
-  .nav-arrow.next { right: 12px; }
-  .page-num { top: 16px; right: 20px; font-size: 0.75rem; }
-  .card { padding: 20px; }
-}
-
-@media print {
-  .slide { position: relative; opacity: 1; transform: none; page-break-after: always; }
-  .nav, .nav-arrow, .page-num { display: none; }
-  body { overflow: visible; }
+/* ── Print ── */
+@media print{
+  .slide{position:relative;opacity:1;transform:none;page-break-after:always}
+  .nav,.nav-arrow,.page-num,.swipe-hint,.swipe-overlay{display:none}
+  body{overflow:visible}
 }
 </style>
 </head>
 <body>
 
 <div class="page-num" id="pageNum">1 / 8</div>
+<div class="swipe-hint" id="swipeHint">↑↓ 上下滑动翻页</div>
+<div class="swipe-overlay" id="swipeOverlay"></div>
 
 <div class="slides-container" id="slidesContainer">
 
   <!-- ═══════════ Slide 1: Cover ═══════════ -->
   <div class="slide active" id="slide1">
-    <div style="position:absolute;top:12%;right:15%;width:120px;height:120px;border:3px solid var(--primary-light);border-radius:50%;opacity:0.5;"></div>
-    <div style="position:absolute;top:18%;right:19%;width:60px;height:60px;background:var(--primary-ghost);border-radius:12px;transform:rotate(25deg);"></div>
-    <div style="position:absolute;bottom:20%;left:12%;width:80px;height:80px;border:2px solid var(--primary-ghost);border-radius:16px;transform:rotate(15deg);"></div>
-    <div style="position:absolute;bottom:25%;left:18%;width:40px;height:40px;background:var(--primary-light);border-radius:50%;"></div>
-    <div style="position:absolute;top:40%;left:8%;width:6px;height:60px;background:var(--primary);opacity:0.3;border-radius:3px;"></div>
+    <div style="position:absolute;top:10%;right:12%;width:90px;height:90px;border:2px solid var(--primary-light);border-radius:50%;opacity:0.5;"></div>
+    <div style="position:absolute;top:16%;right:16%;width:44px;height:44px;background:var(--primary-ghost);border-radius:10px;transform:rotate(25deg);"></div>
+    <div style="position:absolute;bottom:18%;left:10%;width:60px;height:60px;border:2px solid var(--primary-ghost);border-radius:12px;transform:rotate(15deg);"></div>
+    <div style="position:absolute;bottom:22%;left:16%;width:30px;height:30px;background:var(--primary-light);border-radius:50%;"></div>
+    <div style="position:absolute;top:38%;left:6%;width:4px;height:44px;background:var(--primary);opacity:0.3;border-radius:2px;"></div>
 
     <div style="text-align:center;position:relative;z-index:2;">
-      <div class="tag tag-primary" style="margin-bottom:1.5rem;font-size:0.88rem;">酒店行业 · 合规解决方案</div>
-      <h1 style="font-size:3.2rem;font-weight:400;color:var(--primary-deep);letter-spacing:0.06em;line-height:1.4;margin-bottom:0.8rem;">
+      <div class="tag tag-primary" style="margin-bottom:1.2rem;font-size:0.8rem;">酒店行业 · 合规解决方案</div>
+      <h1 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:500;color:var(--primary-deep);letter-spacing:0.04em;line-height:1.4;margin-bottom:0.6rem;">
         智慧酒店 IPTV<br>合规技术方案
       </h1>
-      <p style="font-size:1.1rem;color:var(--text-secondary);letter-spacing:0.08em;margin-bottom:2.5rem;">
+      <p style="font-size:clamp(0.9rem,1.5vw,1.1rem);color:var(--text-secondary);letter-spacing:0.06em;margin-bottom:2rem;">
         广电总局 GY/T 421-2025 标准 · 全光纤 PON/FTTR 架构
       </p>
-      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <span class="tag tag-success">合规直播</span>
         <span class="tag tag-primary">光纤到客房</span>
         <span class="tag tag-success">等保二级</span>
@@ -267,47 +243,47 @@ body::after {
     <h2 class="slide-title">政策背景</h2>
     <p class="slide-subtitle">多项法规密集出台，酒店电视合规已成为刚性要求</p>
 
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:960px;width:100%;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:900px;width:100%;">
       <div class="card" style="grid-column:span 2;">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-          <span style="font-size:1.6rem;">📋</span>
-          <span style="font-size:1.1rem;font-weight:500;color:var(--primary-deep);">GY/T 421-2025《酒店电视业务技术要求》</span>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <span style="font-size:1.3rem;">📋</span>
+          <span style="font-size:1rem;font-weight:500;color:var(--primary-deep);">GY/T 421-2025《酒店电视业务技术要求》</span>
         </div>
-        <p style="color:var(--text-secondary);font-size:0.92rem;line-height:1.7;">
-          国家广播电视总局发布，2025年6月29日实施。联合公安部第三研究所、中国广电集团、歌华有线、中国电信、中国移动、联通在线、华住酒店集团、亚朵集团等单位起草。
+        <p style="color:var(--text-secondary);font-size:0.85rem;line-height:1.6;">
+          国家广播电视总局发布，2025年6月29日实施。联合公安部第三研究所、中国广电集团、歌华有线、中国电信、中国移动、联通在线、华住酒店集团、亚朵集团等起草。
         </p>
       </div>
 
       <div class="card">
-        <div style="font-size:2rem;color:var(--primary);margin-bottom:8px;">272号</div>
-        <div style="font-weight:500;color:var(--primary-deep);margin-bottom:6px;">四部委联合通知</div>
-        <p style="color:var(--text-secondary);font-size:0.85rem;">广电总局 + 公安部 + 商务部 + 文旅部联合发布，2025年9月22日</p>
+        <div style="font-size:1.6rem;color:var(--primary);margin-bottom:6px;">272号</div>
+        <div style="font-weight:500;color:var(--primary-deep);margin-bottom:4px;">四部委联合通知</div>
+        <p style="color:var(--text-secondary);font-size:0.8rem;">广电总局+公安部+商务部+文旅部，2025年9月22日</p>
       </div>
 
       <div class="card">
-        <div class="tag tag-primary" style="margin-bottom:8px;">广播电视管理条例</div>
-        <p style="font-size:0.85rem;color:var(--text-secondary);">第28条：严禁擅自截传、干扰、解扰广播电视信号</p>
+        <div class="tag tag-primary" style="margin-bottom:6px;">广播电视管理条例</div>
+        <p style="font-size:0.8rem;color:var(--text-secondary);">第28条：严禁擅自截传、干扰、解扰广播电视信号</p>
       </div>
 
       <div class="card">
-        <div class="tag tag-primary" style="margin-bottom:8px;">广电总局第6号令</div>
-        <p style="font-size:0.85rem;color:var(--text-secondary);">专网及定向传播视听节目服务管理规定</p>
+        <div class="tag tag-primary" style="margin-bottom:6px;">广电总局第6号令</div>
+        <p style="font-size:0.8rem;color:var(--text-secondary);">专网及定向传播视听节目服务管理规定</p>
       </div>
 
       <div class="card">
-        <div class="tag tag-primary" style="margin-bottom:8px;">广电总局第12号令</div>
-        <p style="font-size:0.85rem;color:var(--text-secondary);">节目传送须持有《广播电视节目传送业务经营许可证》</p>
+        <div class="tag tag-primary" style="margin-bottom:6px;">广电总局第12号令</div>
+        <p style="font-size:0.8rem;color:var(--text-secondary);">须持有《广播电视节目传送业务经营许可证》</p>
       </div>
     </div>
 
-    <div style="margin-top:28px;display:flex;gap:0;align-items:center;max-width:960px;width:100%;">
-      <div style="text-align:center;flex:1;"><div style="color:var(--primary-deep);font-weight:500;">2024</div><div style="font-size:0.78rem;color:var(--text-muted);">多部门治理启动</div></div>
-      <div style="width:40px;height:2px;background:var(--primary-light);"></div>
-      <div style="text-align:center;flex:1;"><div style="color:var(--primary-deep);font-weight:500;">2025.06</div><div style="font-size:0.78rem;color:var(--text-muted);">GY/T 421发布</div></div>
-      <div style="width:40px;height:2px;background:var(--primary-light);"></div>
-      <div style="text-align:center;flex:1;"><div style="color:var(--primary-deep);font-weight:500;">2025.09</div><div style="font-size:0.78rem;color:var(--text-muted);">272号通知</div></div>
-      <div style="width:40px;height:2px;background:var(--primary-light);"></div>
-      <div style="text-align:center;flex:1;"><div style="color:var(--primary-deep);font-weight:500;">2025+</div><div style="font-size:0.78rem;color:var(--text-muted);">全国专项整治</div></div>
+    <div style="margin-top:20px;display:flex;gap:0;align-items:center;max-width:900px;width:100%;flex-wrap:wrap;justify-content:center;">
+      <div style="text-align:center;padding:4px 8px;"><div style="color:var(--primary-deep);font-weight:500;">2024</div><div style="font-size:0.7rem;color:var(--text-muted);">治理启动</div></div>
+      <div style="width:24px;height:2px;background:var(--primary-light);"></div>
+      <div style="text-align:center;padding:4px 8px;"><div style="color:var(--primary-deep);font-weight:500;">2025.06</div><div style="font-size:0.7rem;color:var(--text-muted);">GY/T 421</div></div>
+      <div style="width:24px;height:2px;background:var(--primary-light);"></div>
+      <div style="text-align:center;padding:4px 8px;"><div style="color:var(--primary-deep);font-weight:500;">2025.09</div><div style="font-size:0.7rem;color:var(--text-muted);">272号通知</div></div>
+      <div style="width:24px;height:2px;background:var(--primary-light);"></div>
+      <div style="text-align:center;padding:4px 8px;"><div style="color:var(--primary-deep);font-weight:500;">2025+</div><div style="font-size:0.7rem;color:var(--text-muted);">全国整治</div></div>
     </div>
   </div>
 
@@ -316,68 +292,28 @@ body::after {
     <h2 class="slide-title">直播信号合规红线</h2>
     <p class="slide-subtitle">信号源合规是最核心的底线要求</p>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1000px;width:100%;">
-      <div style="background:var(--success-bg);border-radius:var(--radius-lg);padding:32px;border:1px solid rgba(76,175,142,0.2);">
-        <h3 style="color:var(--success);font-size:1.2rem;font-weight:500;margin-bottom:20px;display:flex;align-items:center;gap:8px;">
-          <span style="font-size:1.4rem;">✓</span> 合规要求
-        </h3>
-        <ul style="list-style:none;display:flex;flex-direction:column;gap:14px;">
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--success);flex-shrink:0;">●</span>
-            使用持牌运营商合规信号源（中国广电 / 电信 / 移动 / 联通）
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--success);flex-shrink:0;">●</span>
-            信号提供方须持有《广播电视节目传送业务经营许可证》
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--success);flex-shrink:0;">●</span>
-            直播信号通过专用网络传输，不得走公共互联网
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--success);flex-shrink:0;">●</span>
-            每间客房配备独立 ONU / 机顶盒
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--success);flex-shrink:0;">●</span>
-            开机直接全屏播放 CCTV-1，无广告
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--success);flex-shrink:0;">●</span>
-            完成等保二级定级、备案与测评
-          </li>
+    <div style="display:grid;grid-template-columns:1fr;gap:14px;max-width:900px;width:100%;">
+      <div style="background:var(--success-bg);border-radius:var(--radius-lg);padding:22px;border:1px solid rgba(76,175,142,0.2);">
+        <h3 style="color:var(--success);font-size:1.05rem;font-weight:500;margin-bottom:14px;">✓ 合规要求</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--success);flex-shrink:0;">●</span>使用持牌运营商合规信号源（中国广电/电信/移动/联通）</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--success);flex-shrink:0;">●</span>信号提供方须持有《广播电视节目传送业务经营许可证》</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--success);flex-shrink:0;">●</span>直播信号通过专用网络传输，不得走公共互联网</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--success);flex-shrink:0;">●</span>每间客房配备独立 ONU / 机顶盒</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--success);flex-shrink:0;">●</span>开机直接全屏播放 CCTV-1，无广告</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--success);flex-shrink:0;">●</span>完成等保二级定级、备案与测评</li>
         </ul>
       </div>
 
-      <div style="background:var(--danger-bg);border-radius:var(--radius-lg);padding:32px;border:1px solid rgba(232,115,106,0.2);">
-        <h3 style="color:var(--danger);font-size:1.2rem;font-weight:500;margin-bottom:20px;display:flex;align-items:center;gap:8px;">
-          <span style="font-size:1.4rem;">✗</span> 严禁行为
-        </h3>
-        <ul style="list-style:none;display:flex;flex-direction:column;gap:14px;">
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--danger);flex-shrink:0;">●</span>
-            通过未获许可的第三方获取直播频道
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--danger);flex-shrink:0;">●</span>
-            以 OTT 方式通过公共互联网传输直播信号
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--danger);flex-shrink:0;">●</span>
-            几路 IPTV 信号"一对多"分发至大量客房
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--danger);flex-shrink:0;">●</span>
-            擅自截传、干扰、解扰广播电视信号
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--danger);flex-shrink:0;">●</span>
-            自建 IPTV 融合服务器 + 交换机局域网分发
-          </li>
-          <li style="display:flex;align-items:flex-start;gap:10px;font-size:0.92rem;color:var(--text);">
-            <span style="color:var(--danger);flex-shrink:0;">●</span>
-            管理接口暴露在公共互联网
-          </li>
+      <div style="background:var(--danger-bg);border-radius:var(--radius-lg);padding:22px;border:1px solid rgba(232,115,106,0.2);">
+        <h3 style="color:var(--danger);font-size:1.05rem;font-weight:500;margin-bottom:14px;">✗ 严禁行为</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--danger);flex-shrink:0;">●</span>通过未获许可的第三方获取直播频道</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--danger);flex-shrink:0;">●</span>以 OTT 方式通过公共互联网传输直播信号</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--danger);flex-shrink:0;">●</span>几路 IPTV 信号"一对多"分发至大量客房</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--danger);flex-shrink:0;">●</span>擅自截传、干扰、解扰广播电视信号</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--danger);flex-shrink:0;">●</span>自建 IPTV 融合服务器 + 交换机局域网分发</li>
+          <li style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text);"><span style="color:var(--danger);flex-shrink:0;">●</span>管理接口暴露在公共互联网</li>
         </ul>
       </div>
     </div>
@@ -388,57 +324,49 @@ body::after {
     <h2 class="slide-title">合规技术架构：全光纤 PON/FTTR</h2>
     <p class="slide-subtitle">GY/T 421-2025 推荐方案 — 端到端全光传输，楼层无需有源设备</p>
 
-    <div style="max-width:1100px;width:100%;display:flex;flex-direction:column;gap:16px;align-items:center;">
-      <div style="display:flex;align-items:center;gap:0;width:100%;justify-content:center;flex-wrap:wrap;">
-        <div class="card" style="text-align:center;min-width:140px;padding:20px 24px;">
-          <div style="font-size:1.8rem;margin-bottom:6px;">🏢</div>
-          <div style="font-weight:500;color:var(--primary-deep);font-size:0.95rem;">广电机房</div>
-          <div style="font-size:0.78rem;color:var(--text-muted);">OLT 光线路终端</div>
+    <div style="max-width:900px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;">
+      <div style="display:flex;align-items:center;gap:2px;width:100%;justify-content:center;flex-wrap:wrap;">
+        <div class="card" style="text-align:center;min-width:100px;padding:14px 16px;">
+          <div style="font-size:1.3rem;">🏢</div>
+          <div style="font-weight:500;color:var(--primary-deep);font-size:0.85rem;">广电机房</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">OLT 光终端</div>
         </div>
-        <div style="color:var(--primary);font-size:1.5rem;margin:0 4px;">→</div>
-        <div class="card" style="text-align:center;min-width:120px;padding:16px 20px;background:var(--primary-ghost);">
-          <div style="font-size:1.4rem;margin-bottom:4px;">🔌</div>
-          <div style="font-weight:500;color:var(--primary-deep);font-size:0.9rem;">G.652 单模光纤</div>
-          <div style="font-size:0.75rem;color:var(--text-muted);">1550nm 波长</div>
+        <div style="color:var(--primary);font-size:1.2rem;padding:0 2px;">→</div>
+        <div class="card" style="text-align:center;min-width:90px;padding:12px 14px;background:var(--primary-ghost);">
+          <div style="font-size:1.1rem;">🔌</div>
+          <div style="font-weight:500;color:var(--primary-deep);font-size:0.8rem;">G.652 光纤</div>
+          <div style="font-size:0.65rem;color:var(--text-muted);">1550nm</div>
         </div>
-        <div style="color:var(--primary);font-size:1.5rem;margin:0 4px;">→</div>
-        <div class="card" style="text-align:center;min-width:140px;padding:20px 24px;">
-          <div style="font-size:1.8rem;margin-bottom:6px;">🏨</div>
-          <div style="font-weight:500;color:var(--primary-deep);font-size:0.95rem;">酒店机房</div>
-          <div style="font-size:0.78rem;color:var(--text-muted);">ODF 光纤配线架</div>
+        <div style="color:var(--primary);font-size:1.2rem;padding:0 2px;">→</div>
+        <div class="card" style="text-align:center;min-width:100px;padding:14px 16px;">
+          <div style="font-size:1.3rem;">🏨</div>
+          <div style="font-weight:500;color:var(--primary-deep);font-size:0.85rem;">酒店机房</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">ODF 配线架</div>
         </div>
-        <div style="color:var(--primary);font-size:1.5rem;margin:0 4px;">→</div>
-        <div class="card" style="text-align:center;min-width:150px;padding:20px 24px;border:2px solid var(--primary-light);">
-          <div style="font-size:1.8rem;margin-bottom:6px;">🔀</div>
-          <div style="font-weight:500;color:var(--primary-deep);font-size:0.95rem;">PLC 分光器</div>
-          <div style="font-size:0.78rem;color:var(--text-muted);">无源器件 · 1:32~1:64</div>
-        </div>
-      </div>
-
-      <div style="color:var(--primary);font-size:1.2rem;text-align:center;width:100%;">▼ 光分配至各楼层 ▼</div>
-
-      <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;width:100%;">
-        <div class="card" style="text-align:center;min-width:220px;padding:24px;">
-          <div style="font-size:1.8rem;margin-bottom:6px;">📺</div>
-          <div style="font-weight:500;color:var(--primary-deep);">ONU 光网络单元</div>
-          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">客房光纤信息面板</div>
-          <div style="display:flex;gap:24px;margin-top:14px;justify-content:center;">
-            <div style="text-align:center;">
-              <div style="font-size:1.3rem;">📡</div>
-              <div style="font-size:0.75rem;color:var(--text-muted);">IP机顶盒 → 电视</div>
-            </div>
-            <div style="text-align:center;">
-              <div style="font-size:1.3rem;">📶</div>
-              <div style="font-size:0.75rem;color:var(--text-muted);">WiFi AP</div>
-            </div>
-          </div>
+        <div style="color:var(--primary);font-size:1.2rem;padding:0 2px;">→</div>
+        <div class="card" style="text-align:center;min-width:110px;padding:14px 16px;border:2px solid var(--primary-light);">
+          <div style="font-size:1.3rem;">🔀</div>
+          <div style="font-weight:500;color:var(--primary-deep);font-size:0.85rem;">PLC 分光器</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">无源 1:32~64</div>
         </div>
       </div>
 
-      <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;justify-content:center;">
-        <span class="tag tag-primary">端到端全光传输</span>
-        <span class="tag tag-primary">楼层无有源设备</span>
-        <span class="tag tag-primary">PON 无源光网络</span>
+      <div style="color:var(--primary);font-size:1rem;text-align:center;width:100%;">▼ 光分配至各楼层 ▼</div>
+
+      <div class="card" style="text-align:center;min-width:180px;padding:18px;">
+        <div style="font-size:1.3rem;">📺</div>
+        <div style="font-weight:500;color:var(--primary-deep);">ONU 光网络单元</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">客房光纤信息面板</div>
+        <div style="display:flex;gap:18px;margin-top:10px;justify-content:center;">
+          <div style="text-align:center;"><div style="font-size:1rem;">📡</div><div style="font-size:0.65rem;color:var(--text-muted);">机顶盒→电视</div></div>
+          <div style="text-align:center;"><div style="font-size:1rem;">📶</div><div style="font-size:0.65rem;color:var(--text-muted);">WiFi AP</div></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:4px;flex-wrap:wrap;justify-content:center;">
+        <span class="tag tag-primary">端到端全光</span>
+        <span class="tag tag-primary">楼层无有源</span>
+        <span class="tag tag-primary">PON无源光网</span>
         <span class="tag tag-primary">光进铜退</span>
       </div>
     </div>
@@ -449,60 +377,59 @@ body::after {
     <h2 class="slide-title">关键技术参数要求</h2>
     <p class="slide-subtitle">GY/T 421-2025 附录A · PON/FTTR 光网络部署标准</p>
 
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;width:100%;">
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">光纤类型</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">G.652</div>
-        <div style="font-size:0.78rem;color:var(--text-secondary);">单模光纤</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:900px;width:100%;">
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">光纤类型</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">G.652</div>
+        <div style="font-size:0.7rem;color:var(--text-secondary);">单模</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">光缆衰耗</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">≤0.25 dB/km</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">光缆衰耗</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">≤0.25 dB/km</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">WDM波长</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">1310 / 1490</div>
-        <div style="font-size:0.78rem;color:var(--text-secondary);">nm (上行/下行)</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">WDM 波长</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">1310 / 1490</div>
+        <div style="font-size:0.7rem;color:var(--text-secondary);">nm 上行/下行</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">CATV波长</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">1550 nm</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">CATV 波长</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">1550 nm</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">分光比</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">1:32 ~ 1:64</div>
-        <div style="font-size:0.78rem;color:var(--text-secondary);">推荐 1:64</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">分光比</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">1:32 ~ 1:64</div>
+        <div style="font-size:0.7rem;color:var(--text-secondary);">推荐 1:64</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">分光器类型</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">PLC</div>
-        <div style="font-size:0.78rem;color:var(--text-secondary);">平面光波导型</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">分光器</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">PLC 型</div>
+        <div style="font-size:0.7rem;color:var(--text-secondary);">平面光波导</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">频道切换时延</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">≤200ms</div>
-        <div style="font-size:0.78rem;color:var(--text-secondary);">IGMP Fast-Leave</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">频道切换</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">≤200ms</div>
+        <div style="font-size:0.7rem;color:var(--text-secondary);">IGMP Fast-Leave</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">连接器端面</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">APC 型</div>
-        <div style="font-size:0.78rem;color:var(--text-secondary);">承载模拟电视</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">连接器端面</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">APC 型</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">RF 端口电平</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">60±4 dBμV</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">RF 端口电平</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">60±4 dBμV</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">MER</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">≥35 dB</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">MER</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">≥35 dB</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">BER</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">≤1E-9</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">BER</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">≤1E-9</div>
       </div>
-      <div class="card" style="text-align:center;">
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">机房接地电阻</div>
-        <div style="font-size:1.3rem;color:var(--primary-deep);font-weight:500;">≤4 Ω</div>
+      <div class="card" style="text-align:center;padding:16px 12px;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">机房接地</div>
+        <div style="font-size:1.15rem;color:var(--primary-deep);font-weight:500;">≤4 Ω</div>
       </div>
     </div>
   </div>
@@ -512,26 +439,26 @@ body::after {
     <h2 class="slide-title">方案对比：合规 vs 不合规</h2>
     <p class="slide-subtitle">选择合规方案，避免处罚风险</p>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1000px;width:100%;">
-      <div style="background:var(--success-bg);border-radius:var(--radius-lg);padding:32px;border:1px solid rgba(76,175,142,0.2);border-top:4px solid var(--success);">
-        <h3 style="color:var(--success);font-size:1.15rem;font-weight:500;margin-bottom:18px;">&#10004; 合规方案</h3>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">广电有线电视专网 → 光纤到酒店 → 每客房独立机顶盒</div>
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">IPTV 运营商专网（电信/移动/联通）→ 每客房独立机顶盒</div>
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">OLT → 光纤 → PLC分光器 → 客房ONU → 机顶盒 → 电视</div>
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">信号通过持牌运营商的专用网络传输</div>
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">合法卫星直播信号（须有接收许可证）</div>
+    <div style="display:grid;grid-template-columns:1fr;gap:14px;max-width:900px;width:100%;">
+      <div style="background:var(--success-bg);border-radius:var(--radius-lg);padding:22px;border:1px solid rgba(76,175,142,0.2);border-top:3px solid var(--success);">
+        <h3 style="color:var(--success);font-size:1rem;font-weight:500;margin-bottom:14px;">&#10004; 合规方案</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">广电专网 → 光纤到酒店 → 每客房独立机顶盒</div>
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">IPTV 运营商专网（电信/移动/联通）→ 独立机顶盒</div>
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">OLT → 光纤 → PLC分光器 → ONU → 机顶盒 → 电视</div>
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">信号通过持牌运营商专用网络传输</div>
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">合法卫星直播信号（须有接收许可证）</div>
         </div>
       </div>
 
-      <div style="background:var(--danger-bg);border-radius:var(--radius-lg);padding:32px;border:1px solid rgba(232,115,106,0.2);border-top:4px solid var(--danger);">
-        <h3 style="color:var(--danger);font-size:1.15rem;font-weight:500;margin-bottom:18px;">&#10008; 不合规方案（已被多地查处）</h3>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">购买几路 IPTV → 光猫解扰 → 自建融合服务器 → 交换机分发</div>
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">多台光猫 → 多业务网关 → 核心交换机 → 网线分发（一对多）</div>
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">通过公共互联网 OTT APP 观看直播（未获许可）</div>
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">光纤服务器 + 多业务网关集成后分发</div>
-          <div style="background:#fff;border-radius:var(--radius-sm);padding:14px 16px;font-size:0.88rem;color:var(--text);">私自截取、解码、集成 IPTV 信号 → 局域网分发</div>
+      <div style="background:var(--danger-bg);border-radius:var(--radius-lg);padding:22px;border:1px solid rgba(232,115,106,0.2);border-top:3px solid var(--danger);">
+        <h3 style="color:var(--danger);font-size:1rem;font-weight:500;margin-bottom:14px;">&#10008; 不合规方案（已被多地查处）</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">购买几路 IPTV → 光猫解扰 → 自建融合服务器 → 交换机分发</div>
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">多台光猫 → 多业务网关 → 交换机 → 网线分发（一对多）</div>
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">通过公共互联网 OTT APP 观看直播（未获许可）</div>
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">光纤服务器 + 多业务网关集成后分发</div>
+          <div style="background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-size:0.82rem;color:var(--text);">私自截取、解码、集成 IPTV 信号 → 局域网分发</div>
         </div>
       </div>
     </div>
@@ -542,101 +469,77 @@ body::after {
     <h2 class="slide-title">违法案例警示</h2>
     <p class="slide-subtitle">2023-2025年 · 多起酒店因不合规方案被查处</p>
 
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;width:100%;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:900px;width:100%;">
       <div class="card" style="border-left:3px solid var(--danger);">
-        <div style="font-weight:500;color:var(--danger);margin-bottom:6px;">南宁亚朵酒店 · 2025</div>
-        <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">
-          8台天翼网关提取IPTV信号集成，50套节目传至117间客房
-        </div>
-        <div class="tag tag-danger" style="margin-top:10px;">罚款 2000 元</div>
+        <div style="font-weight:500;color:var(--danger);margin-bottom:4px;">南宁亚朵酒店 · 2025</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">8台天翼网关提取IPTV信号集成，50套节目传至117间客房</div>
+        <div class="tag tag-danger" style="margin-top:8px;">罚款 2000 元</div>
       </div>
       <div class="card" style="border-left:3px solid var(--danger);">
-        <div style="font-weight:500;color:var(--danger);margin-bottom:6px;">南宁天龙湾曼悦 · 2023</div>
-        <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">
-          7台联通终端经光纤服务器集成，41套节目分发
-        </div>
-        <div class="tag tag-danger" style="margin-top:10px;">罚款 2000 元</div>
+        <div style="font-weight:500;color:var(--danger);margin-bottom:4px;">南宁天龙湾曼悦 · 2023</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">7台联通终端经光纤服务器集成，41套节目分发</div>
+        <div class="tag tag-danger" style="margin-top:8px;">罚款 2000 元</div>
       </div>
       <div class="card" style="border-left:3px solid var(--danger);">
-        <div style="font-weight:500;color:var(--danger);margin-bottom:6px;">天津西青某酒店</div>
-        <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">
-          8个联通光猫 + 多业务网关 + 光交换机分发至客房
-        </div>
-        <div class="tag tag-danger" style="margin-top:10px;">没收调制器 + 警告</div>
+        <div style="font-weight:500;color:var(--danger);margin-bottom:4px;">天津西青某酒店</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">8个联通光猫 + 多业务网关 + 光交换机分发至客房</div>
+        <div class="tag tag-danger" style="margin-top:8px;">没收调制器 + 警告</div>
       </div>
       <div class="card" style="border-left:3px solid var(--danger);">
-        <div style="font-weight:500;color:var(--danger);margin-bottom:6px;">信阳某酒店</div>
-        <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">
-          4个光猫 + IPTV融合调制解调器，截传32套节目
-        </div>
-        <div class="tag tag-danger" style="margin-top:10px;">警告 + 没收设备</div>
+        <div style="font-weight:500;color:var(--danger);margin-bottom:4px;">信阳某酒店</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">4个光猫 + IPTV融合调制解调器，截传32套节目</div>
+        <div class="tag tag-danger" style="margin-top:8px;">警告 + 没收设备</div>
       </div>
       <div class="card" style="border-left:3px solid var(--danger);">
-        <div style="font-weight:500;color:var(--danger);margin-bottom:6px;">珠海某酒店</div>
-        <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">
-          2台电信光猫解扰后经IPTV服务器分发142间客房
-        </div>
-        <div class="tag tag-danger" style="margin-top:10px;">罚款 1500 元</div>
+        <div style="font-weight:500;color:var(--danger);margin-bottom:4px;">珠海某酒店</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">2台电信光猫解扰后经IPTV服务器分发142间客房</div>
+        <div class="tag tag-danger" style="margin-top:8px;">罚款 1500 元</div>
       </div>
       <div class="card" style="border-left:3px solid var(--primary);background:var(--primary-ghost);">
-        <div style="font-weight:500;color:var(--primary-deep);margin-bottom:6px;font-size:0.95rem;">法律后果</div>
-        <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">
-          最高罚款 3 万元 + 没收设备 + 吊销许可证。情节严重可追究刑责。
-        </div>
-        <div style="margin-top:10px;font-size:0.78rem;color:var(--primary-deep);">
-          依据：《广播电视管理条例》第51条 / 广电总局第6号令
-        </div>
+        <div style="font-weight:500;color:var(--primary-deep);margin-bottom:4px;font-size:0.9rem;">法律后果</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.5;">最高罚款 3 万元 + 没收设备 + 吊销许可证。情节严重可追究刑责。</div>
+        <div style="margin-top:8px;font-size:0.7rem;color:var(--primary-deep);">依据：《广播电视管理条例》第51条 / 广电总局第6号令</div>
       </div>
     </div>
   </div>
 
   <!-- ═══════════ Slide 8: Call to Action ═══════════ -->
   <div class="slide" id="slide8">
-    <div style="position:absolute;top:15%;right:10%;width:150px;height:150px;border:3px solid var(--primary-light);border-radius:50%;opacity:0.4;"></div>
-    <div style="position:absolute;bottom:15%;left:8%;width:100px;height:100px;background:var(--primary-ghost);border-radius:20px;transform:rotate(30deg);"></div>
-    <div style="position:absolute;top:30%;left:12%;width:10px;height:10px;background:var(--primary);border-radius:50%;opacity:0.5;"></div>
+    <div style="position:absolute;top:15%;right:10%;width:100px;height:100px;border:2px solid var(--primary-light);border-radius:50%;opacity:0.4;"></div>
+    <div style="position:absolute;bottom:15%;left:8%;width:70px;height:70px;background:var(--primary-ghost);border-radius:14px;transform:rotate(30deg);"></div>
 
     <div style="text-align:center;position:relative;z-index:2;">
-      <div class="tag tag-primary" style="margin-bottom:1.5rem;font-size:0.88rem;">合规 · 安全 · 共赢</div>
-
-      <h2 style="font-size:2.8rem;font-weight:400;color:var(--primary-deep);letter-spacing:0.06em;margin-bottom:1rem;">
-        携手共建合规智慧酒店
-      </h2>
-
-      <p style="font-size:1.05rem;color:var(--text-secondary);max-width:600px;margin:0 auto 2.5rem;line-height:1.8;">
-        选择合规 PON/FTTR 全光方案，一次部署满足广电总局全部合规要求<br>
-        为您提供从设计、施工到验收的一站式服务
+      <div class="tag tag-primary" style="margin-bottom:1.2rem;font-size:0.8rem;">合规 · 安全 · 共赢</div>
+      <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);font-weight:500;color:var(--primary-deep);letter-spacing:0.04em;margin-bottom:0.8rem;">携手共建合规智慧酒店</h2>
+      <p style="font-size:0.95rem;color:var(--text-secondary);max-width:520px;margin:0 auto 1.8rem;line-height:1.7;">
+        选择合规 PON/FTTR 全光方案，一次部署满足广电总局全部合规要求<br>从设计、施工到验收的一站式服务
       </p>
 
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:700px;margin:0 auto 2.5rem;">
-        <div class="card" style="text-align:center;padding:20px;">
-          <div style="font-size:1.6rem;margin-bottom:6px;">&#x1f512;</div>
-          <div style="font-size:0.85rem;color:var(--primary-deep);font-weight:500;">合规保障</div>
-          <div style="font-size:0.75rem;color:var(--text-muted);">持牌信号源</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:560px;margin:0 auto 1.8rem;">
+        <div class="card" style="text-align:center;padding:16px;">
+          <div style="font-size:1.4rem;">&#x1f512;</div>
+          <div style="font-size:0.8rem;color:var(--primary-deep);font-weight:500;">合规保障</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">持牌信号源</div>
         </div>
-        <div class="card" style="text-align:center;padding:20px;">
-          <div style="font-size:1.6rem;margin-bottom:6px;">&#x26a1;</div>
-          <div style="font-size:0.85rem;color:var(--primary-deep);font-weight:500;">全光架构</div>
-          <div style="font-size:0.75rem;color:var(--text-muted);">FTTR 光纤到房</div>
+        <div class="card" style="text-align:center;padding:16px;">
+          <div style="font-size:1.4rem;">&#x26a1;</div>
+          <div style="font-size:0.8rem;color:var(--primary-deep);font-weight:500;">全光架构</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">FTTR 光纤到房</div>
         </div>
-        <div class="card" style="text-align:center;padding:20px;">
-          <div style="font-size:1.6rem;margin-bottom:6px;">&#x1f6e1;</div>
-          <div style="font-size:0.85rem;color:var(--primary-deep);font-weight:500;">等保二级</div>
-          <div style="font-size:0.75rem;color:var(--text-muted);">安全合规</div>
+        <div class="card" style="text-align:center;padding:16px;">
+          <div style="font-size:1.4rem;">&#x1f6e1;</div>
+          <div style="font-size:0.8rem;color:var(--primary-deep);font-weight:500;">等保二级</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">安全合规</div>
         </div>
-        <div class="card" style="text-align:center;padding:20px;">
-          <div style="font-size:1.6rem;margin-bottom:6px;">&#x1f527;</div>
-          <div style="font-size:0.85rem;color:var(--primary-deep);font-weight:500;">一站式服务</div>
-          <div style="font-size:0.75rem;color:var(--text-muted);">设计施工验收</div>
+        <div class="card" style="text-align:center;padding:16px;">
+          <div style="font-size:1.4rem;">&#x1f527;</div>
+          <div style="font-size:0.8rem;color:var(--primary-deep);font-weight:500;">一站式服务</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">设计施工验收</div>
         </div>
       </div>
 
-      <div style="font-size:1.2rem;color:var(--primary-deep);font-weight:500;margin-bottom:0.5rem;">
-        期待与您合作
-      </div>
-      <div style="font-size:0.92rem;color:var(--text-secondary);">
-        联系我们了解更多合规方案详情
-      </div>
+      <div style="font-size:1.1rem;color:var(--primary-deep);font-weight:500;margin-bottom:0.3rem;">期待与您合作</div>
+      <div style="font-size:0.85rem;color:var(--text-secondary);">联系我们了解更多合规方案详情</div>
     </div>
   </div>
 
@@ -648,51 +551,210 @@ body::after {
 <button class="nav-arrow next" id="nextBtn" aria-label="下一页">&#9656;</button>
 
 <script>
-(function() {
-  const slides = document.querySelectorAll('.slide');
-  const dots = [];
-  const pageNum = document.getElementById('pageNum');
-  const dotsContainer = document.getElementById('navDots');
-  let current = 0;
-  const total = slides.length;
+(function(){
+  var slides = document.querySelectorAll('.slide');
+  var overlay = document.getElementById('swipeOverlay');
+  var hint = document.getElementById('swipeHint');
+  var pageNum = document.getElementById('pageNum');
+  var dotsContainer = document.getElementById('navDots');
+  var current = 0;
+  var total = slides.length;
 
-  for (let i = 0; i < total; i++) {
-    const dot = document.createElement('div');
+  // State for swipe tracking
+  var startY = 0;
+  var startX = 0;
+  var offset = 0;
+  var swiping = false;
+  var direction = 0; // -1 = up (next), 1 = down (prev)
+
+  // Create dots
+  var dots = [];
+  for (var i = 0; i < total; i++) {
+    var dot = document.createElement('div');
     dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
-    dot.addEventListener('click', function() { goTo(i); });
+    dot.addEventListener('click', (function(idx){ return function(){ goTo(idx) } })(i));
     dotsContainer.appendChild(dot);
     dots.push(dot);
   }
 
+  function updateOverlay(alpha) {
+    // Gradient overlay: top edge fades to bg color, giving a smooth transition feel
+    overlay.style.background =
+      'linear-gradient(180deg,' +
+      'rgba(245,249,252,' + alpha + ') 0%,' +
+      'rgba(245,249,252,' + (alpha*0.6) + ') 30%,' +
+      'transparent 60%,' +
+      'rgba(245,249,252,' + (alpha*0.4) + ') 80%,' +
+      'rgba(245,249,252,' + alpha + ') 100%)';
+    overlay.classList.toggle('visible', alpha > 0.05);
+  }
+
   function goTo(index) {
-    if (index < 0 || index >= total) return;
+    if (index < 0 || index >= total || index === current) return;
     slides[current].classList.remove('active');
     dots[current].classList.remove('active');
     current = index;
     slides[current].classList.add('active');
     dots[current].classList.add('active');
-    pageNum.textContent = (current + 1) + ' / ' + total;
+    pageNum.textContent = (current+1) + ' / ' + total;
+    // Hide swipe hint after first interaction
+    hint.classList.add('hidden');
+    updateOverlay(0);
   }
 
-  document.getElementById('prevBtn').addEventListener('click', function() { goTo(current - 1); });
-  document.getElementById('nextBtn').addEventListener('click', function() { goTo(current + 1); });
+  // ── Touch handlers ──
+  function getY(e) { return e.touches ? e.touches[0].clientY : e.clientY }
+  function getX(e) { return e.touches ? e.touches[0].clientX : e.clientX }
 
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
-      e.preventDefault();
-      goTo(current + 1);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      goTo(current - 1);
+  function onStart(e) {
+    if (e.target.closest('button') || e.target.closest('.nav-dot')) return;
+    startY = getY(e);
+    startX = getX(e);
+    offset = 0;
+    swiping = true;
+    direction = 0;
+    // Prep all slides for raw tracking
+    for (var i = 0; i < total; i++) slides[i].classList.add('swiping');
+    hint.classList.add('hidden');
+    // Show neighbor slides
+    if (current > 0) { slides[current-1].style.opacity = '1'; slides[current-1].style.transform = 'translateY(-100%)' }
+    if (current < total-1) { slides[current+1].style.opacity = '1'; slides[current+1].style.transform = 'translateY(100%)' }
+    slides[current].style.opacity = '1';
+    slides[current].style.transform = 'translateY(0)';
+    slides[current].style.zIndex = '5';
+  }
+
+  function onMove(e) {
+    if (!swiping) return;
+    var dy = getY(e) - startY;
+    var dx = getX(e) - startX;
+    // Determine direction on first significant move
+    if (direction === 0 && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+      direction = dy < 0 ? -1 : 1; // -1 = swipe up, 1 = swipe down
     }
+    if (direction === 0) return;
+
+    offset = dy;
+    var pct = Math.abs(offset) / window.innerHeight;
+    pct = Math.min(pct, 1);
+
+    // Move current slide
+    slides[current].style.transform = 'translateY(' + offset + 'px)';
+    slides[current].style.opacity = (1 - pct * 0.6);
+
+    // Move target slide
+    var targetIdx = direction === -1 ? current + 1 : current - 1;
+    if (targetIdx >= 0 && targetIdx < total) {
+      var targetBase = direction === -1 ? window.innerHeight : -window.innerHeight;
+      slides[targetIdx].style.transform = 'translateY(' + (targetBase + offset) + 'px)';
+      slides[targetIdx].style.opacity = Math.min(1, pct * 1.2);
+      slides[targetIdx].style.zIndex = '3';
+    }
+
+    // Gradient overlay
+    updateOverlay(pct * 0.5);
+
+    e.preventDefault();
+  }
+
+  function onEnd(e) {
+    if (!swiping) return;
+    swiping = false;
+    var dy = offset;
+    var threshold = window.innerHeight * 0.2;
+    var velocity = Math.abs(dy);
+
+    for (var i = 0; i < total; i++) {
+      slides[i].classList.remove('swiping');
+      slides[i].classList.add('animating');
+    }
+
+    if (direction !== 0 && Math.abs(dy) > threshold) {
+      // Complete swipe
+      var targetIdx = direction === -1 ? current + 1 : current - 1;
+      if (targetIdx >= 0 && targetIdx < total) {
+        // Animate to target
+        slides[current].style.transform = direction === -1 ? 'translateY(-100%)' : 'translateY(100%)';
+        slides[current].style.opacity = '0';
+        slides[targetIdx].style.transform = 'translateY(0)';
+        slides[targetIdx].style.opacity = '1';
+        // Clean up after transition
+        setTimeout(function(){
+          slides[current].classList.remove('active');
+          dots[current].classList.remove('active');
+          current = targetIdx;
+          slides[current].classList.add('active');
+          dots[current].classList.add('active');
+          pageNum.textContent = (current+1) + ' / ' + total;
+          resetSlideStyles();
+          updateOverlay(0);
+        }, 360);
+        return;
+      }
+    }
+
+    // Snap back
+    setTimeout(function(){
+      resetSlideStyles();
+      updateOverlay(0);
+    }, 10);
+  }
+
+  function resetSlideStyles() {
+    for (var i = 0; i < total; i++) {
+      slides[i].classList.remove('animating');
+      if (i === current) {
+        slides[i].style.transform = 'translateY(0)';
+        slides[i].style.opacity = '1';
+        slides[i].style.zIndex = '2';
+      } else if (i < current) {
+        slides[i].style.transform = 'translateY(-30px)';
+        slides[i].style.opacity = '0';
+        slides[i].style.zIndex = '1';
+      } else {
+        slides[i].style.transform = 'translateY(30px)';
+        slides[i].style.opacity = '0';
+        slides[i].style.zIndex = '1';
+      }
+    }
+  }
+
+  // ── Bind events ──
+  document.addEventListener('touchstart', onStart, {passive:false});
+  document.addEventListener('touchmove', onMove, {passive:false});
+  document.addEventListener('touchend', onEnd);
+
+  // Mouse drag support for desktop
+  var mouseDown = false;
+  document.addEventListener('mousedown', function(e){
+    if (e.target.closest('button') || e.target.closest('.nav-dot')) return;
+    mouseDown = true;
+    onStart(e);
+  });
+  document.addEventListener('mousemove', function(e){
+    if (!mouseDown) return;
+    onMove(e);
+  });
+  document.addEventListener('mouseup', function(e){
+    if (!mouseDown) return;
+    mouseDown = false;
+    onEnd(e);
   });
 
-  var touchStartY = 0;
-  document.addEventListener('touchstart', function(e) { touchStartY = e.touches[0].clientY; }, {passive: true});
-  document.addEventListener('touchend', function(e) {
-    var diff = touchStartY - e.changedTouches[0].clientY;
-    if (Math.abs(diff) > 50) goTo(current + (diff > 0 ? 1 : -1));
+  // Arrows
+  document.getElementById('prevBtn').addEventListener('click', function(){ goTo(current-1) });
+  document.getElementById('nextBtn').addEventListener('click', function(){ goTo(current+1) });
+
+  // Keyboard
+  document.addEventListener('keydown', function(e){
+    if (e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){ e.preventDefault(); goTo(current+1) }
+    else if (e.key==='ArrowLeft'||e.key==='ArrowUp'){ e.preventDefault(); goTo(current-1) }
   });
+
+  // Init: pre-position slides
+  resetSlideStyles();
+  slides[0].style.opacity = '1';
+  slides[0].style.transform = 'translateY(0)';
 })();
 </script>
 
